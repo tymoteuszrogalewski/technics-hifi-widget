@@ -31,12 +31,14 @@ Mini version (`$SHOW_TITLE = false`) — only the button row:
 | **Resume Spotify without a phone** — also switches the unit from OPT/CD back to Spotify | `play` with the remembered Spotify session |
 | **Start volume** — the unit always wakes up with the same volume (no blast when the TV turns on) | `start-volume.php` from cron, sets the volume while in standby |
 | **Power state** (on / standby) | `settings:/system/hostPower` |
+| **Switch to Line in (AUX)** — API only (`POST ?api=set`, `op=aux`), no button in the widget | `play` with the AUX row from `getRows ui:` as `mediaRoles` |
 
 ## What does not work (and why)
 
 | Function | Why |
 |---|---|
 | **CD and OPT (TV) input** — switching, play, track info | They are handled by the **main processor** of the unit, not by the network module. The API only reports `stopped`, also in the status stream on port 4545. |
+| **Bass / treble / EQ preset / D.Bass / surround / dimmer** | `settings:/panaext/dsp/*` accepts and stores the values (also with the MANUAL preset and `meqbass`), but the unit does not apply them — tested by ear, no change. |
 | **Port 10001** (main processor) | TLS with a client certificate (the Technics app) — closed. |
 | **CD track names** | The unit has no CD-Text/CDDB over the network. |
 | **Power on / off** | Not needed: on LAN (cable) the unit turns itself on when something starts streaming to it and goes to standby on its own. **On Wi-Fi this auto wake-up does not work.** |
@@ -98,6 +100,13 @@ GET /api/setData?path=player:player/control&role=activate&value={"control":"next
 
 GET /api/setData?path=player:player/control&role=activate&value={"control":"play","mediaRoles":{...}}
 -> resumes a remembered session (mediaRoles taken from player:player/data)
+
+GET /api/getRows?path=ui:&roles=@all&from=0&to=100
+-> menu of the unit; under "Local Sources": Google Cast, AirPlay 2, Bluetooth,
+   Line in (AUX) = path ui:/auxhw:1,1 (serviceID AUX), UPnP, USB. No CD / OPT / FM.
+
+GET /api/setData?path=player:player/control&role=activate&value={"control":"play","mediaRoles":<AUX row>}
+-> switches to AUX (setData directly on ui:/auxhw:1,1 returns invalidPath)
 
 GET /api/getData?path=settings:/system/hostPower&roles=value
 -> [{"type":"bool_","bool_":false}]   (false = standby)

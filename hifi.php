@@ -99,7 +99,7 @@ if (($_GET['api'] ?? '') === 'state') {
 }
 
 // ---------------------------------------------------------------------------------------------
-// POST ?api=set — op=vol (delta), op=mute (on 0/1), op=ctl (previous | next | pause | play), op=resume (last Spotify session)
+// POST ?api=set — op=vol (delta), op=mute (on 0/1), op=ctl (previous | next | pause | play), op=resume (last Spotify session), op=aux (Line in)
 // ---------------------------------------------------------------------------------------------
 
 if (($_GET['api'] ?? '') === 'set') {
@@ -136,6 +136,19 @@ if (($_GET['api'] ?? '') === 'set') {
         $mr = json_decode((string)@file_get_contents("$STATE_DIR/spotify.json"), true);
         if (!$mr) { echo json_encode(['ok' => false, 'error' => 'Play Spotify once from your phone']); exit; }
         echo json_encode(['ok' => hifi_set('player:player/control', ['control' => 'play', 'mediaRoles' => $mr], 'activate')]);
+        exit;
+    }
+
+    if ($op === 'aux') {
+        // Switch to Line in (AUX). There is no setData on the ui:/auxhw path itself (invalidPath) —
+        // the AUX row from the ui: list is played like a session: play with that row as mediaRoles.
+        $rows = hifi_req('getRows', ['path' => 'ui:', 'roles' => '@all', 'from' => 0, 'to' => 100]);
+        $aux = null;
+        foreach ((is_array($rows) ? ($rows['rows'] ?? []) : []) as $r) {
+            if (($r['mediaData']['metaData']['serviceID'] ?? '') === 'AUX') { $aux = $r; break; }
+        }
+        if (!$aux) { echo json_encode(['ok' => false, 'error' => 'No AUX input']); exit; }
+        echo json_encode(['ok' => hifi_set('player:player/control', ['control' => 'play', 'mediaRoles' => $aux], 'activate')]);
         exit;
     }
 
