@@ -39,6 +39,7 @@ Mini version (`$SHOW_TITLE = false`) — only the button row:
 |---|---|
 | **CD and OPT (TV) input** — switching, play, track info | They are handled by the **main processor** of the unit, not by the network module. The API only reports `stopped`, also in the status stream on port 4545. |
 | **Bass / treble / EQ preset / D.Bass / surround / dimmer** | `settings:/panaext/dsp/*` accepts and stores the values (also with the MANUAL preset and `meqbass`), but the unit does not apply them — tested by ear, no change. |
+| **Switching to OPT / CD by a crafted `play`** | Tried the way other StreamSDK units do it (VSSL: `play` with `serviceID` SPDIFIN and the AUX ALSA uri). Here the network module just plays its own stream and the unit shows the `serviceID` ("SPDIFIN", "OPT", "CD") as the *track title*; the input stays the network one. No hidden `ui:/spdifin`-like node either. |
 | **Port 10001** (main processor) | TLS with a client certificate (the Technics app) — closed. |
 | **CD track names** | The unit has no CD-Text/CDDB over the network. |
 | **Power on / off** | Not needed: on LAN (cable) the unit turns itself on when something starts streaming to it and goes to standby on its own. **On Wi-Fi this auto wake-up does not work.** |
